@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>학생 질문 게시판</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      background:#f3f4f6;
+      padding:30px;
+    }
+
+    h1{
+      text-align:center;
+      margin-bottom:25px;
+      color:#222;
+    }
+
+    .container{
+      max-width:1000px;
+      margin:auto;
+    }
+
+    .write-box{
+      background:white;
+      padding:20px;
+      border-radius:12px;
+      margin-bottom:25px;
+      box-shadow:0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    input, textarea{
+      width:100%;
+      padding:12px;
+      margin-top:10px;
+      border:1px solid #ccc;
+      border-radius:8px;
+      font-size:15px;
+    }
+
+    textarea{
+      resize:none;
+      height:120px;
+    }
+
+    button{
+      margin-top:12px;
+      padding:10px 18px;
+      border:none;
+      border-radius:8px;
+      background:#2563eb;
+      color:white;
+      cursor:pointer;
+      font-size:15px;
+    }
+
+    button:hover{
+      background:#1d4ed8;
+    }
+
+    .post{
+      background:white;
+      padding:20px;
+      border-radius:12px;
+      margin-bottom:20px;
+      box-shadow:0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .post h2{
+      margin-bottom:10px;
+      color:#111;
+    }
+
+    .post img{
+      width:220px;
+      margin-top:10px;
+      border-radius:10px;
+    }
+
+    .comments{
+      margin-top:20px;
+      padding-top:15px;
+      border-top:1px solid #ddd;
+    }
+
+    .comment{
+      background:#f9fafb;
+      padding:12px;
+      border-radius:8px;
+      margin-top:12px;
+    }
+
+    .comment img{
+      width:180px;
+      margin-top:8px;
+      border-radius:8px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>📚 학생 질문 게시판</h1>
+
+    <div class="write-box">
+      <h2>질문 올리기</h2>
+
+      <input type="text" id="title" placeholder="제목 입력">
+
+      <textarea id="content" placeholder="궁금한 내용을 입력하세요"></textarea>
+
+      <input type="file" id="imageInput" accept="image/*">
+
+      <button onclick="addPost()">글 올리기</button>
+    </div>
+
+    <div id="postList"></div>
+
+  </div>
+
+  <script>
+
+    let posts = [];
+
+    function addPost(){
+
+      const title = document.getElementById("title").value;
+      const content = document.getElementById("content").value;
+      const imageFile = document.getElementById("imageInput").files[0];
+
+      if(title === "" || content === ""){
+        alert("제목과 내용을 입력하세요!");
+        return;
+      }
+
+      const reader = new FileReader();
+
+      reader.onload = function(e){
+
+        const imageSrc = imageFile ? e.target.result : "";
+
+        const post = {
+          title: title,
+          content: content,
+          image: imageSrc,
+          comments:[]
+        };
+
+        posts.unshift(post);
+
+        renderPosts();
+
+        document.getElementById("title").value = "";
+        document.getElementById("content").value = "";
+        document.getElementById("imageInput").value = "";
+
+      };
+
+      if(imageFile){
+        reader.readAsDataURL(imageFile);
+      }else{
+        reader.onload({target:{result:""}});
+      }
+
+    }
+
+    function renderPosts(){
+
+      const postList = document.getElementById("postList");
+      postList.innerHTML = "";
+
+      posts.forEach((post,index)=>{
+
+        const postDiv = document.createElement("div");
+        postDiv.className = "post";
+
+        postDiv.innerHTML = `
+          <h2>${post.title}</h2>
+          <p>${post.content}</p>
+
+          ${post.image ? `<img src="${post.image}">` : ""}
+
+          <div class="comments">
+            <h3>댓글</h3>
+
+            ${post.comments.map(comment => `
+              <div class="comment">
+                <p>${comment.text}</p>
+                ${comment.image ? `<img src="${comment.image}">` : ""}
+              </div>
+            `).join("")}
+
+            <textarea id="commentText${index}" placeholder="댓글 입력"></textarea>
+
+            <input type="file" id="commentImage${index}" accept="image/*">
+
+            <button onclick="addComment(${index})">댓글 작성</button>
+          </div>
+        `;
+
+        postList.appendChild(postDiv);
+
+      });
+
+    }
+
+    function addComment(postIndex){
+
+      const text = document.getElementById(`commentText${postIndex}`).value;
+      const imageFile = document.getElementById(`commentImage${postIndex}`).files[0];
+
+      if(text === ""){
+        alert("댓글 내용을 입력하세요!");
+        return;
+      }
+
+      const reader = new FileReader();
+
+      reader.onload = function(e){
+
+        const comment = {
+          text: text,
+          image: imageFile ? e.target.result : ""
+        };
+
+        posts[postIndex].comments.push(comment);
+
+        renderPosts();
+
+      };
+
+      if(imageFile){
+        reader.readAsDataURL(imageFile);
+      }else{
+        reader.onload({target:{result:""}});
+      }
+
+    }
+
+  </script>
+
+</body>
+</html>
